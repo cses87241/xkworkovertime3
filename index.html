@@ -33,7 +33,7 @@
                 <p class="bg-amber-50 p-3 rounded-lg border-l-4 border-amber-400">1、本表依附設幼兒園契約進用人員上下班簽到簿製作。早上時段改為選取制，勾選即計入時數。</p>
                 <p class="bg-amber-50 p-3 rounded-lg border-l-4 border-amber-400">2、早上可選 07:30-07:50（20分）。下午值班可選 15:50-16:00（10分）。</p>
                 <p class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">3、休息狀況請勾選「休息時間」，或「當日因照顧小孩、突發事件無法休息」。</p>
-                <p class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">4、上班、下班時間留白，可自行填寫時:分。上面是上午，下面是下午。</p>
+                <p class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">4、上班、下班時間留白，請自行填寫時:分。</p>
             </div>
             <div class="flex justify-end">
                 <button onclick="closeModal()" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg">我已瞭解並同意</button>
@@ -117,27 +117,21 @@
         }
 
         function timeField(id) {
-            return `<input id="${id}" type="text" inputmode="numeric" placeholder="時:分" maxlength="5"
-                class="w-16 text-center bg-transparent text-xs border-b border-gray-300 focus:outline-none">`;
-        }
-
-        function timePickers(prefix, index) {
             return `
-                <div class="flex items-center justify-center gap-1 mb-1">
-                    <span class="text-xs whitespace-nowrap">上午</span>
-                    ${timeField(`${prefix}_am_${index}`)}
-                </div>
                 <div class="flex items-center justify-center gap-1">
-                    <span class="text-xs whitespace-nowrap">下午</span>
-                    ${timeField(`${prefix}_pm_${index}`)}
+                    <input id="${id}_h" type="text" inputmode="numeric" maxlength="2" placeholder="時"
+                        class="w-8 text-center bg-transparent text-xs border-b border-gray-300 focus:outline-none">
+                    <span>:</span>
+                    <input id="${id}_m" type="text" inputmode="numeric" maxlength="2" placeholder="分"
+                        class="w-8 text-center bg-transparent text-xs border-b border-gray-300 focus:outline-none">
                 </div>`;
         }
 
         function rowHtml(index, label) {
             return `
                 <td class="border-2 border-gray-800 px-1 py-1 text-center font-medium">${label}</td>
-                <td class="border-2 border-gray-800 px-1 py-1">${timePickers("in", index)}</td>
-                <td class="border-2 border-gray-800 px-1 py-1">${timePickers("out", index)}</td>
+                <td class="border-2 border-gray-800 px-1 py-1">${timeField(`in_${index}`)}</td>
+                <td class="border-2 border-gray-800 px-1 py-1">${timeField(`out_${index}`)}</td>
                 <td class="border-2 border-gray-800 px-2 py-1 leading-5">
                     <label class="block"><input type="checkbox" id="rest_${index}" class="mr-1">休息時間</label>
                     <label class="block"><input type="checkbox" id="noreest_${index}" class="mr-1">當日因 照顧小孩、突發事件 無法休息</label>
