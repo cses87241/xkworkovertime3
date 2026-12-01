@@ -33,7 +33,7 @@
                 <p class="bg-amber-50 p-3 rounded-lg border-l-4 border-amber-400">1、本表依附設幼兒園契約進用人員上下班簽到簿製作。早上時段改為選取制，勾選即計入時數。</p>
                 <p class="bg-amber-50 p-3 rounded-lg border-l-4 border-amber-400">2、早上可選 07:30-07:50（20分）。下午值班可選 15:50-16:00（10分）。</p>
                 <p class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">3、休息狀況請勾選「休息時間」，或「當日因照顧小孩、突發事件無法休息」。</p>
-                <p class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">4、上班時間預設上午 08:00，下班時間預設下午 16:00。選單上午在上、下午在下。</p>
+                <p class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">4、上班、下班時間各有兩個選單：上面選上午，下面選下午。上班預設上午 08:00，下班預設下午 16:00。</p>
             </div>
             <div class="flex justify-end">
                 <button onclick="closeModal()" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg">我已瞭解並同意</button>
@@ -116,34 +116,31 @@
             if (modal) modal.style.display = "none";
         }
 
-        function timeOptions(kind) {
-            const am = [];
-            for (let h = 7; h <= 11; h++) {
+        function periodOptions(period, selectedValue) {
+            const start = period === "am" ? 7 : 12;
+            const end = period === "am" ? 11 : 17;
+            const prefix = period === "am" ? "上午" : "下午";
+            const opts = [`<option value="">${prefix}（不選）</option>`];
+            for (let h = start; h <= end; h++) {
                 for (const m of [0, 30]) {
                     const v = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
-                    const selected = kind === "in" && v === "08:00" ? " selected" : "";
-                    am.push(`<option value="${v}"${selected}>上午 ${v}</option>`);
+                    const selected = v === selectedValue ? " selected" : "";
+                    opts.push(`<option value="${v}"${selected}>${prefix} ${v}</option>`);
                 }
             }
-            const pm = [];
-            for (let h = 12; h <= 17; h++) {
-                for (const m of [0, 30]) {
-                    const v = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
-                    const selected = kind === "out" && v === "16:00" ? " selected" : "";
-                    pm.push(`<option value="${v}"${selected}>下午 ${v}</option>`);
-                }
-            }
-            return `<optgroup label="上午">${am.join("")}</optgroup><optgroup label="下午">${pm.join("")}</optgroup>`;
+            return opts.join("");
         }
 
         function rowHtml(index, label) {
             return `
                 <td class="border-2 border-gray-800 px-1 py-1 text-center font-medium">${label}</td>
                 <td class="border-2 border-gray-800 px-1 py-1">
-                    <select id="in_${index}" class="w-full text-center bg-transparent text-xs">${timeOptions("in")}</select>
+                    <select id="in_am_${index}" class="w-full text-center bg-transparent text-xs mb-1">${periodOptions("am", "08:00")}</select>
+                    <select id="in_pm_${index}" class="w-full text-center bg-transparent text-xs">${periodOptions("pm", "")}</select>
                 </td>
                 <td class="border-2 border-gray-800 px-1 py-1">
-                    <select id="out_${index}" class="w-full text-center bg-transparent text-xs">${timeOptions("out")}</select>
+                    <select id="out_am_${index}" class="w-full text-center bg-transparent text-xs mb-1">${periodOptions("am", "")}</select>
+                    <select id="out_pm_${index}" class="w-full text-center bg-transparent text-xs">${periodOptions("pm", "16:00")}</select>
                 </td>
                 <td class="border-2 border-gray-800 px-2 py-1 leading-5">
                     <label class="block"><input type="checkbox" id="rest_${index}" class="mr-1">休息時間</label>
