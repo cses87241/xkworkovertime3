@@ -33,7 +33,7 @@
                 <p class="bg-amber-50 p-3 rounded-lg border-l-4 border-amber-400">1、本表依附設幼兒園契約進用人員上下班簽到簿製作。早上時段改為選取制，勾選即計入時數。</p>
                 <p class="bg-amber-50 p-3 rounded-lg border-l-4 border-amber-400">2、早上可選 07:30-07:50（20分）。下午值班可選 15:50-16:00（10分）。</p>
                 <p class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">3、休息狀況請勾選「休息時間」，或「當日因照顧小孩、突發事件無法休息」。</p>
-                <p class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">4、上班、下班時間可直接點欄位填寫。系統排出的工作日請再核對。</p>
+                <p class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">4、上班時間預設上午 08:00，下班時間預設下午 16:00。選單上午在上、下午在下。</p>
             </div>
             <div class="flex justify-end">
                 <button onclick="closeModal()" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg">我已瞭解並同意</button>
@@ -80,8 +80,8 @@
                         <th class="border-2 border-gray-800 px-2 py-2">上班時間</th>
                         <th class="border-2 border-gray-800 px-2 py-2">下班時間</th>
                         <th class="border-2 border-gray-800 px-2 py-2">休息狀況記錄</th>
-                        <th class="border-2 border-gray-800 px-2 py-2">早上時段申請（選取）</th>
-                        <th class="border-2 border-gray-800 px-2 py-2">值班</th>
+                        <th class="border-2 border-gray-800 px-2 py-2">早上時段值班(選取)</th>
+                        <th class="border-2 border-gray-800 px-2 py-2">下午時段值班（選取）</th>
                         <th class="border-2 border-gray-800 px-2 py-2">當日分鐘</th>
                     </tr>
                 </thead>
@@ -116,11 +116,35 @@
             if (modal) modal.style.display = "none";
         }
 
+        function timeOptions(kind) {
+            const am = [];
+            for (let h = 7; h <= 11; h++) {
+                for (const m of [0, 30]) {
+                    const v = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+                    const selected = kind === "in" && v === "08:00" ? " selected" : "";
+                    am.push(`<option value="${v}"${selected}>上午 ${v}</option>`);
+                }
+            }
+            const pm = [];
+            for (let h = 12; h <= 17; h++) {
+                for (const m of [0, 30]) {
+                    const v = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+                    const selected = kind === "out" && v === "16:00" ? " selected" : "";
+                    pm.push(`<option value="${v}"${selected}>下午 ${v}</option>`);
+                }
+            }
+            return `<optgroup label="上午">${am.join("")}</optgroup><optgroup label="下午">${pm.join("")}</optgroup>`;
+        }
+
         function rowHtml(index, label) {
             return `
                 <td class="border-2 border-gray-800 px-1 py-1 text-center font-medium">${label}</td>
-                <td class="border-2 border-gray-800 px-1 py-1"><input type="time" id="in_${index}" class="w-full text-center bg-transparent text-xs"></td>
-                <td class="border-2 border-gray-800 px-1 py-1"><input type="time" id="out_${index}" class="w-full text-center bg-transparent text-xs"></td>
+                <td class="border-2 border-gray-800 px-1 py-1">
+                    <select id="in_${index}" class="w-full text-center bg-transparent text-xs">${timeOptions("in")}</select>
+                </td>
+                <td class="border-2 border-gray-800 px-1 py-1">
+                    <select id="out_${index}" class="w-full text-center bg-transparent text-xs">${timeOptions("out")}</select>
+                </td>
                 <td class="border-2 border-gray-800 px-2 py-1 leading-5">
                     <label class="block"><input type="checkbox" id="rest_${index}" class="mr-1">休息時間</label>
                     <label class="block"><input type="checkbox" id="noreest_${index}" class="mr-1">當日因 照顧小孩、突發事件 無法休息</label>
@@ -177,8 +201,21 @@
         }
 
         function exportToWord() {
-            const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>下坑國小3</title></head><body>${document.getElementById("signTable").outerHTML}</body></html>`;
-            const blob = new Blob([html], { type: "application/msword" });
+            const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset='utf-8'><title>下坑國小3</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>90</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>
+@page Section1 { size: 29.7cm 21.0cm; mso-page-orientation: landscape; margin: 1.0cm 0.8cm 1.0cm 0.8cm; }
+div.Section1 { page: Section1; }
+table { border-collapse: collapse; width: 100%; }
+td, th { border: 1px solid #000; padding: 3px; font-size: 11px; }
+</style></head>
+<body><div class="Section1">
+<h2 style="text-align:center;">高雄市路竹區下坑國民小學附設幼兒園契約進用人員上下班簽到簿</h2>
+<p style="text-align:center;">中華民國 ${document.getElementById("rocYear").value} 年 ${document.getElementById("monthSelect").value} 月　姓名：${document.getElementById("nameInput").value || "　　　　"}　本月值班總時數：${document.getElementById("totalHours").textContent} 小時　主任核章：　　　　</p>
+${document.getElementById("signTable").outerHTML}
+</div></body></html>`;
+            const blob = new Blob(["\ufeff" + html], { type: "application/msword" });
             const a = document.createElement("a");
             const y = document.getElementById("rocYear").value;
             const m = document.getElementById("monthSelect").value;
