@@ -196,7 +196,7 @@
         }
 
         function mark(checked, text) {
-            return `${checked ? "☑" : "☐"}${text}`;
+            return `${checked ? "■" : "☐"}${text}`;
         }
 
         function exportToExcel() {
@@ -249,7 +249,7 @@
             const last = first + rows.length - 1;
             for (let r = first; r <= last; r++) {
                 ["A","B","C","D","E","F","G"].forEach(col => apply(`${col}${r}`, col === "D" ? { alignment: { horizontal: "left" } } : {}));
-                ws[`G${r}`] = { t: "n", f: `IF(ISNUMBER(FIND("☑",E${r})),20,0)+IF(ISNUMBER(FIND("☑",F${r})),10,0)`, s: base };
+                ws[`G${r}`] = { t: "n", f: `IF(ISNUMBER(FIND("■",E${r})),20,0)+IF(ISNUMBER(FIND("■",F${r})),10,0)`, s: base };
             }
             const totalRow = last + 1;
             apply(`A${totalRow}`, { font: { bold: true }, alignment: { horizontal: "right" }, fill: { fgColor: { rgb: "EFF6FF" } } });
