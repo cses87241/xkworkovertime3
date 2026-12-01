@@ -97,7 +97,7 @@
         <p class="mt-3 text-xs text-gray-500 no-print">早上勾選 07:30-07:50 計 20 分；下午勾選 15:50-16:00 計 10 分。列印前請核對日期與補假。</p>
     </div>
 
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
     <script>
         const fixedHolidays = ["01-01","02-28","04-04","04-05","05-01","09-28","10-10","12-25"];
         const variableHolidays = {
@@ -191,43 +191,79 @@
         function joinTime(hId, mId) {
             const h = document.getElementById(hId)?.value?.trim() || "";
             const m = document.getElementById(mId)?.value?.trim() || "";
-            if (!h && !m) return "";
-            return `${h || "　"}:${m || "　"}`;
+            if (!h && !m) return "：";
+            return `${h || ""}：${m || ""}`;
+        }
+
+        function mark(checked, text) {
+            return `${checked ? "☑" : "☐"}${text}`;
         }
 
         function exportToExcel() {
             const year = document.getElementById("rocYear").value;
             const month = document.getElementById("monthSelect").value;
-            const name = document.getElementById("nameInput").value || "";
-            const total = document.getElementById("totalHours").textContent;
+            const name = document.getElementById("nameInput").value || "　　　　";
             const rows = document.getElementById("rows").children;
             const data = [
-                ["高雄市路竹區下坑國民小學附設幼兒園契約進用人員上下班簽到簿"],
-                [`中華民國 ${year} 年 ${month} 月`, `姓名：${name}`, `本月值班總時數：${total} 小時`, "主任核章："],
-                [],
-                ["日期", "上班時間（時:分）", "下班時間（時:分）", "休息時間", "當日因照顧小孩、突發事件無法休息", "早上時段值班 07:30-07:50", "下午時段值班 15:50-16:00", "當日分鐘"]
+                ["高雄市路竹區下坑國民小學附設幼兒園契約進用人員上下班簽到簿", "", "", "", "", "", ""],
+                [`中華民國 ${year} 年 ${month} 月　　姓名：${name}　　本月值班總時數：${document.getElementById("totalHours").textContent} 小時　　主任核章：`, "", "", "", "", "", ""],
+                ["日期", "上班時間", "下班時間", "休息狀況記錄", "早上時段值班(選取)", "下午時段值班（選取）", "當日分鐘"]
             ];
             for (let i = 0; i < rows.length; i++) {
                 data.push([
                     rows[i].cells[0]?.innerText || "",
                     joinTime(`in_${i}_h`, `in_${i}_m`),
                     joinTime(`out_${i}_h`, `out_${i}_m`),
-                    document.getElementById(`rest_${i}`)?.checked ? "是" : "",
-                    document.getElementById(`noreest_${i}`)?.checked ? "是" : "",
-                    document.getElementById(`am_${i}`)?.checked ? "是" : "",
-                    document.getElementById(`pm_${i}`)?.checked ? "是" : "",
-                    document.getElementById(`mins_${i}`)?.innerText || "0"
+                    `${mark(document.getElementById(`rest_${i}`)?.checked, "休息時間")}\n${mark(document.getElementById(`noreest_${i}`)?.checked, "當日因 照顧小孩、突發事件 無法休息")}`,
+                    mark(document.getElementById(`am_${i}`)?.checked, "07:30-07:50"),
+                    mark(document.getElementById(`pm_${i}`)?.checked, "15:50-16:00"),
+                    ""
                 ]);
             }
-            data.push([]);
-            data.push(["本月值班總時數", "", "", "", "", "", "", `${total} 小時`]);
+            data.push(["本月值班總時數", "", "", "", "", "", ""]);
 
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(data);
-            ws["!cols"] = [
-                { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 12 },
-                { wch: 30 }, { wch: 24 }, { wch: 24 }, { wch: 12 }
+            const border = {
+                top: { style: "thin", color: { rgb: "111827" } },
+                bottom: { style: "thin", color: { rgb: "111827" } },
+                left: { style: "thin", color: { rgb: "111827" } },
+                right: { style: "thin", color: { rgb: "111827" } }
+            };
+            const base = { font: { name: "微軟正黑體", sz: 11 }, alignment: { horizontal: "center", vertical: "center", wrapText: true }, border };
+            const apply = (addr, extra) => {
+                if (!ws[addr]) ws[addr] = { t: "s", v: "" };
+                ws[addr].s = { ...base, ...extra, font: { ...base.font, ...(extra.font || {}) }, alignment: { ...base.alignment, ...(extra.alignment || {}) } };
+            };
+
+            ws["!merges"] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } },
+                { s: { r: data.length - 1, c: 0 }, e: { r: data.length - 1, c: 5 } }
             ];
+            apply("A1", { font: { sz: 16, bold: true }, border: {} });
+            apply("A2", { font: { sz: 11, bold: true }, border: {} });
+            ["A3","B3","C3","D3","E3","F3","G3"].forEach(addr => apply(addr, { font: { bold: true }, fill: { fgColor: { rgb: "F3F4F6" } } }));
+
+            const first = 4;
+            const last = first + rows.length - 1;
+            for (let r = first; r <= last; r++) {
+                ["A","B","C","D","E","F","G"].forEach(col => apply(`${col}${r}`, col === "D" ? { alignment: { horizontal: "left" } } : {}));
+                ws[`G${r}`] = { t: "n", f: `IF(ISNUMBER(FIND("☑",E${r})),20,0)+IF(ISNUMBER(FIND("☑",F${r})),10,0)`, s: base };
+            }
+            const totalRow = last + 1;
+            apply(`A${totalRow}`, { font: { bold: true }, alignment: { horizontal: "right" }, fill: { fgColor: { rgb: "EFF6FF" } } });
+            for (let c = 1; c <= 5; c++) apply(XLSX.utils.encode_cell({ r: totalRow - 1, c }), { fill: { fgColor: { rgb: "EFF6FF" } } });
+            ws[`G${totalRow}`] = {
+                t: "s",
+                f: `ROUND(SUM(G${first}:G${last})/60,1)&" 小時（"&SUM(G${first}:G${last})&" 分）"`,
+                s: { ...base, font: { name: "微軟正黑體", sz: 11, bold: true }, fill: { fgColor: { rgb: "EFF6FF" } } }
+            };
+
+            ws["!cols"] = [{ wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 36 }, { wch: 22 }, { wch: 24 }, { wch: 16 }];
+            ws["!rows"] = [{ hpt: 28 }, { hpt: 22 }, { hpt: 24 }];
+            for (let i = 0; i < rows.length; i++) ws["!rows"].push({ hpt: 32 });
+            ws["!rows"].push({ hpt: 24 });
             ws["!pageSetup"] = { orientation: "landscape", paperSize: 9, fitToWidth: 1, fitToHeight: 1 };
             XLSX.utils.book_append_sheet(wb, ws, "簽到簿");
             XLSX.writeFile(wb, `下坑國小3_幼兒園契進簽到簿_${year}年${month}月.xlsx`);
