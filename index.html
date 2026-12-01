@@ -79,7 +79,7 @@
                         <th class="border-2 border-gray-800 px-2 py-2">日期</th>
                         <th class="border-2 border-gray-800 px-2 py-2">上班時間</th>
                         <th class="border-2 border-gray-800 px-2 py-2">下班時間</th>
-                        <th class="border-2 border-gray-800 px-2 py-2">休息狀況記錄</th>
+                        <th class="border-2 border-gray-800 px-2 py-2" style="width:280px; min-width:280px;">休息狀況記錄</th>
                         <th class="border-2 border-gray-800 px-2 py-2">早上時段值班(選取)</th>
                         <th class="border-2 border-gray-800 px-2 py-2">下午時段值班（選取）</th>
                         <th class="border-2 border-gray-800 px-2 py-2">當日分鐘</th>
@@ -133,7 +133,7 @@
                 <td class="border-2 border-gray-800 px-1 py-1 text-center font-medium">${label}</td>
                 <td class="border-2 border-gray-800 px-1 py-1">${timeField(`in_${index}`)}</td>
                 <td class="border-2 border-gray-800 px-1 py-1">${timeField(`out_${index}`)}</td>
-                <td class="border-2 border-gray-800 px-2 py-1 leading-5">
+                <td class="border-2 border-gray-800 px-2 py-1 leading-5" style="width:280px; min-width:280px;">
                     <label class="block"><input type="checkbox" id="rest_${index}" class="mr-1">休息時間</label>
                     <label class="block"><input type="checkbox" id="noreest_${index}" class="mr-1">當日因 照顧小孩、突發事件 無法休息</label>
                 </td>
@@ -260,7 +260,7 @@
                 s: { ...base, font: { name: "微軟正黑體", sz: 11, bold: true }, fill: { fgColor: { rgb: "EFF6FF" } } }
             };
 
-            ws["!cols"] = [{ wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 36 }, { wch: 22 }, { wch: 24 }, { wch: 16 }];
+            ws["!cols"] = [{ wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 40 }, { wch: 22 }, { wch: 24 }, { wch: 16 }];
             ws["!rows"] = [{ hpt: 28 }, { hpt: 22 }, { hpt: 24 }];
             for (let i = 0; i < rows.length; i++) ws["!rows"].push({ hpt: 32 });
             ws["!rows"].push({ hpt: 24 });
